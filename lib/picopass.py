@@ -17,6 +17,9 @@ import adafruit_displayio_sh1107
 import adafruit_imageload
 import busio
 import displayio
+
+# CircuitPython 10+, FourWire lives in its own module since 9
+from fourwire import FourWire
 from adafruit_bitmap_font import bitmap_font
 from adafruit_display_text import label
 
@@ -59,7 +62,7 @@ oled_dc = board.GP8
 oled_res = board.GP12
 
 spi = busio.SPI(oled_clk, oled_din)
-display_bus = displayio.FourWire(
+display_bus = FourWire(
     spi, command=oled_dc, chip_select=oled_cs, reset=oled_res
 )
 
@@ -99,8 +102,9 @@ text_color = 0xFFFFFF
 
 
 def display_code(code, location_x, location_y):
-    splash = displayio.Group()
-    display.root_group = splash
+    # New group replaces the boot icon on purpose, icon is splash-only
+    code_group = displayio.Group()
+    display.root_group = code_group
 
     # Create text label
     text_area = label.Label(font, text=code, color=text_color)
@@ -108,7 +112,14 @@ def display_code(code, location_x, location_y):
     # Set location
     text_area.x = location_x
     text_area.y = location_y
-    splash.append(text_area)
+    code_group.append(text_area)
+
+
+def wait_release(btn):
+    # Debounce, block until the button is released so it types only once
+    while not btn.value:
+        time.sleep(0.01)
+    time.sleep(0.05)
 
 
 def init():
@@ -117,7 +128,10 @@ def init():
             write_text(password)
             press_enter()
             display_code("***", 20, 25)
+            wait_release(btn1)
         if not btn2.value:
             write_text(pin)
             press_enter()
             display_code("123", 20, 27)
+            wait_release(btn2)
+        time.sleep(0.01)
