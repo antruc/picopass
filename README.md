@@ -37,7 +37,7 @@ Optional: Install [Circuitpython_Keyboard_Layouts](https://github.com/Neradoc/Ci
 
 You can also use [mpy-cross](https://learn.adafruit.com/welcome-to-circuitpython/frequently-asked-questions#how-can-i-create-my-own-mpy-files-3020687-11) to turn picopass.py into a .mpy file
 
-To make your own icon you can use this [tutorial.](https://learn.adafruit.com/creating-your-first-tilemap-game-with-circuitpython/indexed-bmp-graphics)
+To make your own icon you can use this [tutorial](https://learn.adafruit.com/creating-your-first-tilemap-game-with-circuitpython/indexed-bmp-graphics)
 
 # Security notice
 
@@ -45,7 +45,7 @@ The password and pin are stored in plain text inside `lib/picopass.py`. Anyone
 with physical access to the dongle can hold button 1 while plugging it in to
 re-enable the USB drive and read them. Compiling to `.mpy` only obfuscates,
 it does not encrypt. Treat a lost dongle as a compromised credential and
-rotate the password.
+rotate the password
 
 # Usage
 
