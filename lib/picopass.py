@@ -8,7 +8,8 @@ from adafruit_hid.keyboard import Keyboard
 from adafruit_hid.keyboard_layout_us import KeyboardLayoutUS
 from adafruit_hid.keycode import Keycode
 
-# Spanish keyboard
+# Spanish keyboard: replace the layout and Keycode imports above with these
+# and use KeyboardLayout(kbd) instead of KeyboardLayoutUS(kbd) below
 # https://github.com/Neradoc/Circuitpython_Keyboard_Layouts
 # from keyboard_layout_win_es import KeyboardLayout
 # from keycode_win_es import Keycode
@@ -23,11 +24,13 @@ from fourwire import FourWire
 from adafruit_bitmap_font import bitmap_font
 from adafruit_display_text import label
 
-# Set Keyboard
+# Set Keyboard, the layout must match the one configured on the host PC
+# or symbols in the password will be typed wrong
 kbd = Keyboard(usb_hid.devices)
 layout = KeyboardLayoutUS(kbd)
 
 # Set buttons for Pico-OLED-1.3
+# Pull-up: value is False while pressed
 btn1 = digitalio.DigitalInOut(board.GP15)
 btn1.direction = digitalio.Direction.INPUT
 btn1.pull = digitalio.Pull.UP
@@ -36,7 +39,7 @@ btn2 = digitalio.DigitalInOut(board.GP17)
 btn2.direction = digitalio.Direction.INPUT
 btn2.pull = digitalio.Pull.UP
 
-# Set password and pin
+# Set password and pin, stored in plain text (see Security notice in README)
 password = "password"
 pin = "pin"
 
@@ -51,10 +54,10 @@ def write_text(text):
     time.sleep(0.1)
 
 
-# Release any currently configured displays
+# Displays survive a soft reload, release them so the pins can be reused
 displayio.release_displays()
 
-# Configure SPI
+# Configure SPI, pins are fixed by the Pico-OLED-1.3 wiring
 oled_clk = board.GP10
 oled_din = board.GP11
 oled_cs = board.GP9
@@ -62,9 +65,7 @@ oled_dc = board.GP8
 oled_res = board.GP12
 
 spi = busio.SPI(oled_clk, oled_din)
-display_bus = FourWire(
-    spi, command=oled_dc, chip_select=oled_cs, reset=oled_res
-)
+display_bus = FourWire(spi, command=oled_dc, chip_select=oled_cs, reset=oled_res)
 
 # Set Resolution
 WIDTH = 128
@@ -102,6 +103,7 @@ text_color = 0xFFFFFF
 
 
 def display_code(code, location_x, location_y):
+    # Shows a fixed hint, never pass the real password or pin here
     # New group replaces the boot icon on purpose, icon is splash-only
     code_group = displayio.Group()
     display.root_group = code_group
@@ -123,6 +125,8 @@ def wait_release(btn):
 
 
 def init():
+    # Button 1 types the password, button 2 types the pin
+    # Both press Enter, so check which window has focus first
     while True:
         if not btn1.value:
             write_text(password)
